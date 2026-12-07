@@ -1,33 +1,72 @@
-﻿import { FileText, RefreshCw, ChartNoAxesCombined, ShieldCheck, Users, Zap, ArrowUpRight } from "lucide-react";
+import { Bell, ChartNoAxesCombined, Check, FileText, Send } from "lucide-react";
 
-const features = [
-  {icon:FileText,number:"01",title:"Invoicing made effortless",text:"Create polished, professional invoices in seconds. Customize, send, and track every invoice from one workspace.",tone:"lavender"},
-  {icon:RefreshCw,number:"02",title:"Payments on autopilot",text:"Automate reminders and recurring billing so your team spends less time following up and more time moving forward.",tone:"mint"},
-  {icon:ChartNoAxesCombined,number:"03",title:"Insights that make sense",text:"Get a real-time view of revenue, outstanding payments, and business performance with clear reporting.",tone:"peach"},
-  {icon:ShieldCheck,number:"04",title:"Security you can trust",text:"Keep your financial information protected with secure workflows and controlled access for your team.",tone:"blue"},
-  {icon:Users,number:"05",title:"One connected team",text:"Bring finance, operations, and leadership together with shared visibility and simple collaboration.",tone:"pink"},
-  {icon:Zap,number:"06",title:"Less admin, more impact",text:"Reduce repetitive tasks with smart workflows that help your business operate smoothly at every stage.",tone:"yellow"}
-];
+function InvoicePreview() {
+  return (
+    <div className="feature-visual feature-invoice" aria-hidden="true">
+      <div className="feature-doc">
+        <span className="feature-doc-icon"><FileText size={17} /></span>
+        <div><b>Invoice #2048</b><small>Studio North</small></div>
+        <strong>₹12,500</strong>
+      </div>
+      <div className="feature-doc-detail"><span /><span /></div>
+      <div className="feature-sent"><Send size={12} /> Invoice sent</div>
+    </div>
+  );
+}
+
+function ReminderPreview() {
+  return (
+    <div className="feature-visual feature-reminder" aria-hidden="true">
+      <div className="reminder-line">
+        <span><Bell size={16} /></span>
+        <div><b>Payment reminder</b><small>Due tomorrow</small></div>
+        <Check size={16} className="reminder-check" />
+      </div>
+    </div>
+  );
+}
+
+function RevenuePreview() {
+  return (
+    <div className="feature-visual feature-revenue" aria-hidden="true">
+      <div className="revenue-copy"><ChartNoAxesCombined size={15} /><span>Collected</span><b>₹84,254</b></div>
+      <div className="revenue-bars">
+        {[33, 48, 43, 68, 59, 92].map(value => <i key={value} style={{ "--value": value + "%" }} />)}
+      </div>
+    </div>
+  );
+}
 
 export default function Features() {
   return (
-    <section className="section features-section" id="features">
+    <section className="section features-section" id="features" aria-labelledby="features-title">
       <div className="container">
-        <div className="section-heading">
-          <div className="eyebrow centered">BUILT FOR BETTER BUSINESS</div>
-          <h2>Everything you need.<br/><span>Nothing you don't.</span></h2>
-          <p>All the tools to manage your invoicing and payments, thoughtfully brought together.</p>
+        <div className="section-intro feature-intro">
+          <h2 id="features-title">From invoice<br /> to <em>paid.</em></h2>
+          <p>Give your team one place to send invoices, follow up on payments, and keep tabs on cash flow.</p>
         </div>
-        <div className="feature-grid">
-          {features.map(({icon:Icon,number,title,text,tone})=>(
-            <article className="feature-card" key={number}>
-              <div className={`feature-icon ${tone}`}><Icon size={22}/></div>
-              <span className="feature-number">{number}</span>
-              <h3>{title}</h3>
-              <p>{text}</p>
-              <a href="#demo" aria-label={`Learn about ${title}`}><ArrowUpRight size={18}/></a>
-            </article>
-          ))}
+        <div className="feature-grid" data-reveal>
+          <article className="feature-card">
+            <InvoicePreview />
+            <div className="feature-copy">
+              <h3>Professional invoices</h3>
+              <p>Create, send, and track branded invoices right from your workspace.</p>
+            </div>
+          </article>
+          <article className="feature-card">
+            <ReminderPreview />
+            <div className="feature-copy">
+              <h3>Automatic reminders</h3>
+              <p>Schedule payment follow-ups and recurring invoices so deadlines stay visible.</p>
+            </div>
+          </article>
+          <article className="feature-card">
+            <RevenuePreview />
+            <div className="feature-copy">
+              <h3>Clear cash flow</h3>
+              <p>See what’s paid, what’s overdue, and how much cash you can expect next.</p>
+            </div>
+          </article>
         </div>
       </div>
     </section>

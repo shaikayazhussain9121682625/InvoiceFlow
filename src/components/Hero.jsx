@@ -1,52 +1,97 @@
-import { ArrowRight, ArrowUpRight, CheckCircle2, TrendingUp, Wallet, Clock3 } from "lucide-react";
+import {
+  ArrowRight, ArrowUpRight, CalendarDays, ChartNoAxesCombined, Check, FileText,
+  LayoutGrid, Layers3, Users,
+} from "lucide-react";
+
+const months = [
+  { label: "Jan", amount: 31, previous: 22 },
+  { label: "Feb", amount: 49, previous: 31 },
+  { label: "Mar", amount: 44, previous: 32 },
+  { label: "Apr", amount: 70, previous: 42 },
+  { label: "May", amount: 63, previous: 54 },
+  { label: "Jun", amount: 92, previous: 65 },
+];
+
+const workspaceLinks = [
+  [LayoutGrid, "Overview"],
+  [FileText, "Invoices"],
+  [Users, "Customers"],
+  [ChartNoAxesCombined, "Reports"],
+];
+
+function ProductPreview() {
+  return (
+    <figure className="product-stage">
+      <figcaption className="visually-hidden">
+        Sample InvoiceFlow workspace displaying revenue collected by month and a paid invoice.
+      </figcaption>
+      <div className="product-window" aria-hidden="true">
+        <div className="product-toolbar">
+          <span><Layers3 size={15} /> InvoiceFlow</span>
+          <span>Sample workspace</span>
+        </div>
+        <div className="product-body">
+          <div className="product-sidebar">
+            {workspaceLinks.map(([Icon, label]) => (
+              <div key={label}><Icon size={13} /> {label}</div>
+            ))}
+          </div>
+          <div className="product-main">
+            <div className="product-heading">
+              <b>Overview</b>
+              <span><CalendarDays size={11} /> Jan–Jun</span>
+            </div>
+            <div className="product-chart">
+              <div className="product-chart-title">
+                <span>Revenue collected</span>
+                <strong>₹84,254<span>.00</span></strong>
+              </div>
+              <div className="product-plot">
+                <div className="product-axis">
+                  <span>₹30k</span><span>₹20k</span><span>₹10k</span><span>₹0</span>
+                </div>
+                <div className="product-bars">
+                  {months.map(({ label, amount, previous }) => (
+                    <div className="product-month" key={label}>
+                      <i style={{ "--value": previous + "%" }} />
+                      <i style={{ "--value": amount + "%" }} />
+                      <span>{label}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+            <div className="product-latest"><span>Recent invoices</span><span>View all <ArrowUpRight size={11} /></span></div>
+            <div className="product-row">
+              <FileText size={14} /><span>INV-2048</span><span>Studio North</span><b>₹12,500</b>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="payment-confirmation" aria-hidden="true">
+        <div className="payment-icon"><Check size={19} /></div>
+        <div><strong>Payment received</strong><span>INV-2048 · Studio North</span></div>
+        <b>+₹12,500</b>
+      </div>
+    </figure>
+  );
+}
 
 export default function Hero() {
   return (
-    <section className="hero" id="home">
-      <div className="hero-orb orb-one"></div>
-      <div className="hero-orb orb-two"></div>
+    <section className="hero" aria-labelledby="hero-title">
       <div className="container hero-grid">
         <div className="hero-copy">
-          <div className="eyebrow"><span className="live-dot"></span> AI-POWERED FINANCE WORKSPACE</div>
-          <h1>Finance,<br/><span>on autopilot.</span></h1>
-          <p className="hero-description">
-            Meet a smarter way to run your finances. Create beautiful invoices,
-            automate follow-ups, and see your cash flow clearly — all in one place.
-          </p>
-          <div className="hero-buttons">
-            <a href="#demo" className="btn btn-primary">Request a demo <ArrowRight size={18}/></a>
-            <a href="#features" className="btn btn-text">Explore platform <ArrowUpRight size={17}/></a>
-          </div>
-          <div className="hero-proof">
-            <div className="avatar-group"><span>J</span><span>M</span><span>A</span><span>R</span></div>
-            <div><div className="stars">★★★★★</div><p>Built for teams that move business forward</p></div>
+          <h1 id="hero-title">Invoice faster.<br /><span>Get paid sooner.</span></h1>
+          <p>Send professional invoices, automate payment reminders, and see what’s been paid from one workspace.</p>
+          <div className="hero-actions">
+            <a href="#demo" className="button button-primary">Request a demo <ArrowRight size={18} aria-hidden="true" /></a>
+            <a href="/dashboard" className="text-link">
+              Explore the dashboard <ArrowUpRight size={17} aria-hidden="true" />
+            </a>
           </div>
         </div>
-
-        <div className="visual-area">
-          <div className="dashboard">
-            <div className="dash-top">
-              <div><span className="muted-label">Total revenue</span><h2>₹84,254<span>.00</span></h2><div className="growth"><TrendingUp size={14}/> 12.8% <span>vs. last month</span></div></div>
-              <button className="period">Last 30 days⌄</button>
-            </div>
-            <div className="chart-area">
-              <div className="chart-lines"><i></i><i></i><i></i><i></i></div>
-              <div className="bars">{[35,48,40,63,51,75,58,85,66,95,73,100].map((n,i)=><div className="bar" key={i}><span style={{height:`${n}%`}}></span></div>)}</div>
-            </div>
-            <div className="chart-labels"><span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span><span>May</span><span>Jun</span></div>
-            <div className="dash-divider"></div>
-            <div className="dash-stats">
-              <div className="dash-stat"><div className="stat-icon purple"><Wallet size={18}/></div><div><small>Paid invoices</small><strong>₹62,840</strong></div></div>
-              <div className="dash-stat"><div className="stat-icon mint"><Clock3 size={18}/></div><div><small>Pending payments</small><strong>₹21,414</strong></div></div>
-            </div>
-          </div>
-          <div className="payment-toast"><div className="toast-check"><CheckCircle2 size={20}/></div><div><strong>Payment received!</strong><p>Invoice #INV-2048 · ₹2,450.00</p></div><span className="toast-time">Just now</span></div>
-          <div className="floating-tag"><span></span> All systems operational</div>
-        </div>
-      </div>
-      <div className="container hero-bottom">
-        <span>THE FINANCE WORKSPACE FOR MODERN TEAMS</span>
-        <div className="brand-list"><b>vertex</b><b>◈ northstar</b><b>layers.</b><b>✳ circooles</b><b>acme co.</b></div>
+        <ProductPreview />
       </div>
     </section>
   );

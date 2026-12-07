@@ -1,102 +1,98 @@
-﻿import { useState } from "react";
-import { MessageCircleMore, X, Send } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { MessageCircleMore, Send, X } from "lucide-react";
 
-const getReply = (question) => {
-  const q = question.toLowerCase();
+const quickQuestions = [
+  ["Pricing plans", "What are your pricing plans?"],
+  ["Features", "What features do you offer?"],
+  ["Security", "Is my data secure?"],
+  ["Request a demo", "How can I request a demo?"],
+];
 
-  if (q.includes("price") || q.includes("cost") || q.includes("plan"))
-    return "InvoiceFlow offers Starter, Pro and Enterprise plans. Visit our Pricing section to compare them.";
-  if (q.includes("feature") || q.includes("invoice") || q.includes("payment"))
-    return "You can create invoices, track payments, automate reminders and view financial reports.";
-  if (q.includes("demo") || q.includes("contact"))
-    return "You can request a personal demo using our Request Demo form.";
-  if (q.includes("secure") || q.includes("security") || q.includes("data"))
-    return "InvoiceFlow is designed with secure workflows and controlled access.";
-  if (q.includes("hello") || q.includes("hi") || q.includes("hey"))
-    return "Hello! Welcome to InvoiceFlow. How can I help you?";
-  return "I can help with pricing, features, payments, security and product demos. What would you like to know?";
-};
+function getReply(question) {
+  const text = question.toLowerCase();
+
+  if (/price|pricing|cost|plan/.test(text)) return "InvoiceFlow offers Starter, Pro and Enterprise plans. Visit the Pricing section to compare them.";
+  if (/feature|invoice|payment/.test(text)) return "You can create invoices, track payments, automate reminders and view financial reports.";
+  if (/demo|contact/.test(text)) return "Use the Request a demo form to tell us about your team.";
+  if (/secure|security|data/.test(text)) return "The demo dashboard uses sample data. It does not process real payments.";
+  return "I can help with pricing, features, payments, security and product demos.";
+}
 
 export default function Chatbot() {
   const [open, setOpen] = useState(false);
-  const [showGreeting, setShowGreeting] = useState(true);
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState([
-    { from: "bot", text: "Hi! Welcome to InvoiceFlow. I'm your virtual assistant. How can I help you?" }
+    { from: "bot", text: "Hi! What would you like to know about InvoiceFlow?" },
   ]);
+  const launcher = useRef(null);
+  const closeButton = useRef(null);
+  const conversation = useRef(null);
 
-  const sendMessage = (text = input) => {
+  useEffect(() => {
+    if (open) closeButton.current?.focus();
+  }, [open]);
+
+  useEffect(() => {
+    const thread = conversation.current;
+    if (thread) thread.scrollTop = thread.scrollHeight;
+  }, [messages, open]);
+
+  function sendMessage(text) {
     const question = text.trim();
     if (!question) return;
-    setMessages(prev => [
-      ...prev,
+    setMessages(previous => [
+      ...previous,
       { from: "user", text: question },
-      { from: "bot", text: getReply(question) }
+      { from: "bot", text: getReply(question) },
     ]);
     setInput("");
-  };
+  }
+
+  function closeChat() {
+    setOpen(false);
+    launcher.current?.focus();
+  }
 
   return (
-    <div className="support-chat">
+    <div className="support-chat" onKeyDown={event => {
+      if (open && event.key === "Escape") closeChat();
+    }}>
       {open && (
-        <div className="support-window">
+        <section className="support-window" id="support-window" aria-labelledby="support-title">
           <div className="support-header">
-            <div className="support-avatar">IF</div>
-            <div className="support-heading">
-              <strong>InvoiceFlow Support</strong>
-              <span>● Online assistant</span>
-            </div>
-            <button onClick={() => setOpen(false)} aria-label="Close chat"><X size={20}/></button>
+            <strong id="support-title">InvoiceFlow assistant</strong>
+            <button ref={closeButton} type="button" onClick={closeChat} aria-label="Close chat">
+              <X size={20} aria-hidden="true" />
+            </button>
           </div>
-
-          <div className="support-messages">
-            {messages.map((message, index) => (
-              <div className={`support-message ${message.from}`} key={index}>
-                {message.text}
-              </div>
+          <div className="support-messages" ref={conversation} role="log" aria-label="Chat messages" tabIndex={0}>
+            {messages.map(({ from, text }, index) => <p className={`support-message ${from}`} key={index}>{text}</p>)}
+          </div>
+          <div className="support-quick">
+            {quickQuestions.map(([label, question]) => (
+              <button key={label} type="button" onClick={() => sendMessage(question)}>{label}</button>
             ))}
-            <div className="support-quick">
-              <p>QUICK QUESTIONS</p>
-              <button onClick={() => sendMessage("What are your pricing plans?")}>Pricing plans</button>
-              <button onClick={() => sendMessage("What features do you offer?")}>Features</button>
-              <button onClick={() => sendMessage("Is my data secure?")}>Security</button>
-              <button onClick={() => sendMessage("How can I request a demo?")}>Request a demo</button>
-            </div>
           </div>
-
-          <form className="support-input" onSubmit={e => {
-            e.preventDefault();
-            sendMessage();
+          <form className="support-input" aria-label="Send a chat message" onSubmit={event => {
+            event.preventDefault();
+            sendMessage(input);
           }}>
-            <input value={input} onChange={e => setInput(e.target.value)} placeholder="Ask us anything..." aria-label="Type your question"/>
-            <button type="submit" aria-label="Send message"><Send size={18}/></button>
+            <input value={input} onChange={event => setInput(event.target.value)} placeholder="Ask a question" aria-label="Your question" />
+            <button type="submit" aria-label="Send message"><Send size={18} aria-hidden="true" /></button>
           </form>
-        </div>
+        </section>
       )}
-
-      {!open && showGreeting && (
-        <div className="support-greeting">
-          <span className="support-online-dot"></span>
-          <div><strong>We're online!</strong><br/>Hi! How can I help you?</div>
-          <button className="support-greeting-close" onClick={() => setShowGreeting(false)}>×</button>
-        </div>
-      )}
-
       <button
-        className={`support-toggle ${!showGreeting ? "support-toggle-online" : ""}`}
-        onClick={() => {
-          setOpen(!open);
-          setShowGreeting(false);
-        }}
+        ref={launcher}
+        type="button"
+        className="support-toggle"
+        onClick={() => open ? closeChat() : setOpen(true)}
         aria-label={open ? "Close support chat" : "Open support chat"}
+        aria-expanded={open}
+        aria-controls={open ? "support-window" : undefined}
       >
-        {open ? <X size={25}/> : <MessageCircleMore size={30} strokeWidth={2.2}/>} 
+        {open ? <X size={22} aria-hidden="true" /> : <MessageCircleMore size={22} aria-hidden="true" />}
       </button>
     </div>
   );
 }
-
-
-
-
-

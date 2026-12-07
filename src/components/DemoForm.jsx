@@ -1,149 +1,119 @@
-﻿import { useState } from "react";
+import { useState } from "react";
+import { ArrowRight, Check, ChevronDown } from "lucide-react";
 import emailjs from "@emailjs/browser";
 
-export default function DemoForm() {
-  const [form, setForm] = useState({
-    name: "",
-    email: "",
-    company: "",
-    teamSize: ""
-  });
+const initialForm = { name: "", email: "", company: "", teamSize: "" };
+const fields = [
+  { name: "name", label: "Full name", placeholder: "Your full name", autoComplete: "name", empty: "Enter your name." },
+  { name: "email", label: "Work email", placeholder: "you@company.com", autoComplete: "email", empty: "Enter your work email.", type: "email" },
+  { name: "company", label: "Company", placeholder: "Your company name", autoComplete: "organization", empty: "Enter your company name." },
+  { name: "teamSize", label: "Team size", empty: "Select your team size.", options: [["1-10", "1–10"], ["11-50", "11–50"], ["51-200", "51–200"], ["201+", "201+"]] },
+];
 
+export default function DemoForm() {
+  const [form, setForm] = useState(initialForm);
   const [errors, setErrors] = useState({});
-  const [message, setMessage] = useState("");
+  const [status, setStatus] = useState(null);
   const [loading, setLoading] = useState(false);
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setForm({ ...form, [name]: value });
-    setErrors({ ...errors, [name]: "" });
-    setMessage("");
-  };
+  function handleChange(event) {
+    const { name, value } = event.target;
+    setForm(previous => ({ ...previous, [name]: value }));
+    setErrors(previous => ({ ...previous, [name]: "" }));
+    setStatus(null);
+  }
 
-  const validate = () => {
+  async function handleSubmit(event) {
+    event.preventDefault();
+    if (loading) return;
+
+    setStatus(null);
+    const controls = event.currentTarget.elements;
     const newErrors = {};
-
-    if (!form.name.trim()) newErrors.name = "Please enter your name.";
-
-    if (!form.email.trim()) {
-      newErrors.email = "Please enter your work email.";
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
-      newErrors.email = "Please enter a valid email address.";
-    }
-
-    if (!form.company.trim()) {
-      newErrors.company = "Please enter your company name.";
-    }
-
-    if (!form.teamSize) {
-      newErrors.teamSize = "Please select your team size.";
+    for (const { name, empty } of fields) {
+      if (!form[name].trim()) newErrors[name] = empty;
+      else if (name === "email" && (controls[name].validity.typeMismatch || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim()))) {
+        newErrors.email = "Enter a valid email address, such as you@company.com.";
+      }
     }
 
     setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setMessage("");
-
-    if (!validate()) return;
+    const firstInvalid = Object.keys(newErrors)[0];
+    if (firstInvalid) {
+      requestAnimationFrame(() => controls[firstInvalid].focus());
+      return;
+    }
 
     setLoading(true);
-
     try {
       await emailjs.send(
         "service_arnhuhc",
         "template_ykblo4i",
         {
-          name: form.name,
-          email: form.email,
-          company: form.company,
+          name: form.name.trim(),
+          email: form.email.trim(),
+          company: form.company.trim(),
           team_size: form.teamSize
         },
         "woSPwtFssYdxvXb9t"
       );
-
-      setMessage("Demo request sent successfully!");
-      setForm({ name: "", email: "", company: "", teamSize: "" });
-      setErrors({});
-    } catch (error) {
-      console.error("EmailJS error:", error);
-      setMessage(error?.text || "Unable to send your request. Please try again.");
+      setForm(initialForm);
+      setStatus({ type: "success", message: "Thanks! We received your demo request." });
+    } catch {
+      setStatus({ type: "error", message: "We couldn’t send your request. Please try again." });
     } finally {
       setLoading(false);
     }
-  };
+  }
 
   return (
-    <section className="demo-section" id="demo">
-      <div className="demo-container">
+    <section className="section demo-section" id="demo" aria-labelledby="demo-title">
+      <div className="container demo-panel">
         <div className="demo-copy">
-          <span className="eyebrow">LET'S TALK</span>
-          <h2>Ready to simplify your finances?</h2>
-          <p>Request a personal demo and see how InvoiceFlow can help your business.</p>
+          <h2 id="demo-title">See InvoiceFlow<br /> in action.</h2>
+          <p>Tell us a little about your team. We’ll walk you through the features that fit your invoicing workflow.</p>
+          <ul>
+            <li><Check size={18} aria-hidden="true" /> A walkthrough of invoices and payments</li>
+            <li><Check size={18} aria-hidden="true" /> Time for your team’s questions</li>
+          </ul>
         </div>
 
-        <form className="demo-form" onSubmit={handleSubmit} noValidate>
-          <label>
-            Full Name
-            <input
-              name="name"
-              value={form.name}
-              onChange={handleChange}
-              placeholder="Your name"
-              aria-invalid={!!errors.name}
-            />
-            {errors.name && <span className="field-error">{errors.name}</span>}
-          </label>
-
-          <label>
-            Work Email
-            <input
-              name="email"
-              type="email"
-              value={form.email}
-              onChange={handleChange}
-              placeholder="you@company.com"
-              aria-invalid={!!errors.email}
-            />
-            {errors.email && <span className="field-error">{errors.email}</span>}
-          </label>
-
-          <label>
-            Company
-            <input
-              name="company"
-              value={form.company}
-              onChange={handleChange}
-              placeholder="Company name"
-              aria-invalid={!!errors.company}
-            />
-            {errors.company && <span className="field-error">{errors.company}</span>}
-          </label>
-
-          <label>
-            Team Size
-            <select
-              name="teamSize"
-              value={form.teamSize}
-              onChange={handleChange}
-              aria-invalid={!!errors.teamSize}
-            >
-              <option value="">Select team size</option>
-              <option value="1-10">1–10</option>
-              <option value="11-50">11–50</option>
-              <option value="51-200">51–200</option>
-              <option value="201+">201+</option>
-            </select>
-            {errors.teamSize && <span className="field-error">{errors.teamSize}</span>}
-          </label>
-
-          <button type="submit" disabled={loading}>
-            {loading ? "Sending..." : "Request Demo"}
+        <form className="demo-form" aria-labelledby="demo-form-title" method="post" onSubmit={handleSubmit} noValidate>
+          <h3 id="demo-form-title">Request a demo</h3>
+          <p>All fields are required.</p>
+          <div className="demo-fields">
+            {fields.map(({ name, label, placeholder, autoComplete, type, options }) => {
+              const id = "demo-" + name;
+              const inputProps = {
+                id,
+                name,
+                value: form[name],
+                onChange: handleChange,
+                required: true,
+                "aria-invalid": errors[name] ? true : undefined,
+                "aria-describedby": errors[name] ? id + "-error" : undefined,
+              };
+              return (
+                <div className="demo-field" key={name}>
+                  <label htmlFor={id}>{label}</label>
+                  {options ? (
+                    <div className="demo-select">
+                      <select {...inputProps}>
+                        <option value="" disabled>Select a team size</option>
+                        {options.map(([value, text]) => <option key={value} value={value}>{text} people</option>)}
+                      </select>
+                      <ChevronDown size={17} aria-hidden="true" />
+                    </div>
+                  ) : <input {...inputProps} type={type ?? "text"} placeholder={placeholder} autoComplete={autoComplete} />}
+                  {errors[name] && <p className="field-error" id={id + "-error"}>{errors[name]}</p>}
+                </div>
+              );
+            })}
+          </div>
+          <button type="submit" className="button button-primary" disabled={loading}>
+            {loading ? "Sending…" : "Request a demo"} <ArrowRight size={18} aria-hidden="true" />
           </button>
-
-          {message && <p role="status">{message}</p>}
+          <div className="form-status" data-status={status?.type} role="status">{status?.message}</div>
         </form>
       </div>
     </section>
