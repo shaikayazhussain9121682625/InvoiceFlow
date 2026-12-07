@@ -5170,3 +5170,27 @@ img, svg {
     overflow-wrap: anywhere !important;
   }
 }
+
+/* RESTORE MOVING SECURITY ANNOUNCEMENT */
+.security-ticker {
+  display: block !important;
+}
+
+.security-ticker-track {
+  animation: security-move 45s linear infinite !important;
+  animation-play-state: running !important;
+}
+
+.security-ticker:hover .security-ticker-track {
+  animation-play-state: running !important;
+}
+
+@media (max-width: 760px) {
+  .security-ticker {
+    display: block !important;
+  }
+
+  .security-ticker-track {
+    animation: security-move 60s linear infinite !important;
+  }
+}
